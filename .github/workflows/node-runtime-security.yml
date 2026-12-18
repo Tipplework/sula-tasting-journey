@@ -1,0 +1,24 @@
+name: Node runtime security
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24.x'
+          check-latest: true
+          package-manager-cache: false
+      - name: Enforce declared and actual Node runtime
+        run: |
+          node --version
+          node -e 'const p=require("./package.json"); const l=require("./package-lock.json"); const major=process.versions.node.split(".")[0]; if(p.engines?.node!=="24.x" || l.packages?.[""]?.engines?.node!=="24.x" || major!=="24"){throw Error("Node runtime or lockfile policy mismatch");} console.log("Node runtime policy passed");'
